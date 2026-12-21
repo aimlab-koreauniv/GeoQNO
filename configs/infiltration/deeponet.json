@@ -1,0 +1,21 @@
+{
+  "task": "infiltration",
+  "model": "deeponet",
+  "tuning": {
+    "draw": 0,
+    "design_points": 32,
+    "selected_point": 5,
+    "validation_error": 0.016367440631182853
+  },
+  "hyperparameters": {
+    "input": "pca16",
+    "trunk": "mlp",
+    "m_f": 32,
+    "sigma_f": 4.939568187314129,
+    "depth": 4,
+    "latent": 12,
+    "activation": "silu",
+    "lr": 0.004441463265830174,
+    "wd": 2.2338523249714694e-05
+  }
+}

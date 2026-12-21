@@ -1,0 +1,21 @@
+{
+  "task": "infiltration",
+  "model": "c_don",
+  "note": "Same-encoder control: the encoder of the selected GeoQNO (configs/infiltration/geoqno.json) followed by a DeepONet head; only the hyperparameters below were tuned.",
+  "tuning": {
+    "draw": 0,
+    "design_points": 32,
+    "selected_point": 7,
+    "validation_error": 0.015862778023289923
+  },
+  "hyperparameters": {
+    "trunk": "mlp",
+    "m_f": 8,
+    "sigma_f": 3.2973305291280743,
+    "depth": 3,
+    "latent": 16,
+    "activation": "silu",
+    "lr": 0.0038876604459647246,
+    "wd": 2.1855002673448325e-06
+  }
+}

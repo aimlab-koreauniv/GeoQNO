@@ -1,0 +1,21 @@
+{
+  "task": "infiltration",
+  "model": "classical_branch_classical_trunk",
+  "tuning": {
+    "draw": 0,
+    "design_points": 32,
+    "selected_point": 15,
+    "validation_error": 0.014169834582489053
+  },
+  "hyperparameters": {
+    "input": "pca16",
+    "m_f": 8,
+    "sigma_f": 0.8680711729137566,
+    "depth": 4,
+    "n_gen": 12,
+    "ham_width": 1.5,
+    "activation": "silu",
+    "lr": 0.0033157063174111515,
+    "wd": 8.052579741444378e-05
+  }
+}

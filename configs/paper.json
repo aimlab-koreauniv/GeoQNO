@@ -1,0 +1,73 @@
+{
+  "tasks": {
+    "infiltration": {
+      "tuning_draw": 0,
+      "exploratory_draws": [
+        0,
+        14
+      ],
+      "validation_comparison_draws": [
+        1,
+        14
+      ],
+      "confirmation_draws": [
+        35,
+        54
+      ]
+    },
+    "site_amplification": {
+      "tuning_draw": 15,
+      "exploratory_draws": [
+        15,
+        29
+      ],
+      "validation_comparison_draws": [
+        16,
+        29
+      ],
+      "confirmation_draws": [
+        30,
+        49
+      ]
+    }
+  },
+  "split_sizes": {
+    "train": 3000,
+    "val": 500,
+    "test": 1000,
+    "ood": 500
+  },
+  "training_functions": 1000,
+  "initializations": 2,
+  "parameter_budget": {
+    "target": 2401,
+    "relative_tolerance": 0.05
+  },
+  "tuning": {
+    "design": "scrambled_sobol",
+    "points": 32,
+    "seed": 0,
+    "learning_rate": [
+      0.0001,
+      0.03
+    ],
+    "weight_decay": [
+      1e-06,
+      0.01
+    ]
+  },
+  "training": {
+    "steps": 90000,
+    "batch_pairs": 1024,
+    "eval_every": 1500,
+    "warmup_fraction": 0.02,
+    "final_lr_factor": 0.01,
+    "adam_betas": [
+      0.9,
+      0.999
+    ],
+    "adam_eps": 1e-08,
+    "train_dtype": "float32",
+    "eval_dtype": "float64"
+  }
+}

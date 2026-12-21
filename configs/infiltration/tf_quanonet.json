@@ -1,0 +1,19 @@
+{
+  "task": "infiltration",
+  "model": "tf_quanonet",
+  "tuning": {
+    "draw": 0,
+    "design_points": 32,
+    "selected_point": 8,
+    "validation_error": 0.020853858168383414
+  },
+  "hyperparameters": {
+    "input": "raw",
+    "d_b": 40,
+    "lambda0": 0.0020729835825637906,
+    "ham_width": 2.5,
+    "phase_init": "zero",
+    "lr": 0.019592246056275808,
+    "wd": 1.5135138860724961e-05
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "task": "site_amplification",
+  "model": "tf_quanonet",
+  "tuning": {
+    "draw": 15,
+    "design_points": 32,
+    "selected_point": 26,
+    "validation_error": 0.04283440402319925
+  },
+  "hyperparameters": {
+    "input": "pca16",
+    "d_b": 48,
+    "lambda0": 0.002565901377523188,
+    "ham_width": 1.0,
+    "phase_init": "uniform",
+    "lr": 0.013978786945204491,
+    "wd": 0.00012679412473641432
+  }
+}

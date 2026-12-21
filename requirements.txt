@@ -1,0 +1,10 @@
+# Versions used for the paper (Python 3.11, pip wheels). The data generators run with one BLAS thread; with these
+# wheels on Windows x86-64 they reproduce the paper's arrays bit for bit.
+numpy==2.4.6
+scipy==1.17.1
+torch==2.11.0
+threadpoolctl==3.7.0
+# Quantum-resource estimates only (transpilation to a fake IBM Heron backend, shot counts, noise simulation).
+qiskit==2.6.2
+qiskit-aer==0.18.2
+qiskit-ibm-runtime==0.52.0

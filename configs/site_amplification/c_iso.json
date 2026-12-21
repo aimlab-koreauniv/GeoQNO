@@ -1,0 +1,18 @@
+{
+  "task": "site_amplification",
+  "model": "c_iso",
+  "note": "Same-encoder control: the encoder of the selected GeoQNO (configs/site_amplification/geoqno.json) followed by a classical isospectral branch and the circuit trunk; only the hyperparameters below were tuned.",
+  "tuning": {
+    "draw": 15,
+    "design_points": 32,
+    "selected_point": 27,
+    "validation_error": 0.02504100236767416
+  },
+  "hyperparameters": {
+    "lambda0": 0.0037318285821170724,
+    "phase_init": "uniform",
+    "ham_width": 2.5,
+    "lr": 0.005954923204565815,
+    "wd": 0.00020159630512352818
+  }
+}

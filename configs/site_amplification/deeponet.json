@@ -1,0 +1,21 @@
+{
+  "task": "site_amplification",
+  "model": "deeponet",
+  "tuning": {
+    "draw": 15,
+    "design_points": 32,
+    "selected_point": 6,
+    "validation_error": 0.0487527563207017
+  },
+  "hyperparameters": {
+    "input": "pca16",
+    "trunk": "fourier",
+    "m_f": 16,
+    "sigma_f": 0.6652198449622155,
+    "depth": 3,
+    "latent": 16,
+    "activation": "tanh",
+    "lr": 0.010930148311901628,
+    "wd": 6.378348304922212e-06
+  }
+}

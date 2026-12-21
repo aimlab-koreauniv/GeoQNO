@@ -1,0 +1,20 @@
+{
+  "task": "infiltration",
+  "model": "fixed_frequencies",
+  "note": "TF-QuanONet with every encoding frequency fixed at lambda0 and every phase at zero; the design samples phase_init like the TF-QuanONet design, but this model does not use it.",
+  "tuning": {
+    "draw": 0,
+    "design_points": 32,
+    "selected_point": 25,
+    "validation_error": 0.052076644525689136
+  },
+  "hyperparameters": {
+    "input": "pca32",
+    "d_b": 32,
+    "lambda0": 0.3302135637116705,
+    "ham_width": 2.5,
+    "phase_init": "uniform",
+    "lr": 0.0022134085429147783,
+    "wd": 1.2066542323730314e-05
+  }
+}

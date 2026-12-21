@@ -1,0 +1,22 @@
+{
+  "task": "infiltration",
+  "model": "classical_branch_circuit_trunk",
+  "tuning": {
+    "draw": 0,
+    "design_points": 32,
+    "selected_point": 18,
+    "validation_error": 0.01219125229555479
+  },
+  "hyperparameters": {
+    "input": "pca32",
+    "d_t": 20,
+    "lambda0": 0.4818819820444713,
+    "phase_init": "uniform",
+    "depth": 4,
+    "n_gen": 8,
+    "ham_width": 2.5,
+    "activation": "silu",
+    "lr": 0.009958278522701333,
+    "wd": 2.6405091092030925e-06
+  }
+}

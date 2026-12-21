@@ -1,0 +1,23 @@
+{
+  "task": "infiltration",
+  "model": "geoqno",
+  "tuning": {
+    "draw": 0,
+    "design_points": 32,
+    "selected_point": 0,
+    "validation_error": 0.013318095671484988
+  },
+  "hyperparameters": {
+    "input": "pca16",
+    "enc_depth": 2,
+    "enc_width": 32,
+    "K": 8,
+    "d_t": 12,
+    "lambda0": 0.08757519684176028,
+    "phase_init": "uniform",
+    "ham_width": 2.5,
+    "activation": "tanh",
+    "lr": 0.0031302910712138797,
+    "wd": 3.818344559262852e-06
+  }
+}

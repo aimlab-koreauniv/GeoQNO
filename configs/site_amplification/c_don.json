@@ -1,0 +1,21 @@
+{
+  "task": "site_amplification",
+  "model": "c_don",
+  "note": "Same-encoder control: the encoder of the selected GeoQNO (configs/site_amplification/geoqno.json) followed by a DeepONet head; only the hyperparameters below were tuned.",
+  "tuning": {
+    "draw": 15,
+    "design_points": 32,
+    "selected_point": 15,
+    "validation_error": 0.04251930468349803
+  },
+  "hyperparameters": {
+    "trunk": "mlp",
+    "m_f": 16,
+    "sigma_f": 0.9918687364648933,
+    "depth": 4,
+    "latent": 16,
+    "activation": "silu",
+    "lr": 0.02634351724183576,
+    "wd": 0.00018115105193137877
+  }
+}

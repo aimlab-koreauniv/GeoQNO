@@ -1,0 +1,23 @@
+{
+  "task": "site_amplification",
+  "model": "geoqno",
+  "tuning": {
+    "draw": 15,
+    "design_points": 32,
+    "selected_point": 6,
+    "validation_error": 0.029677949731454004
+  },
+  "hyperparameters": {
+    "input": "pca16",
+    "enc_depth": 2,
+    "enc_width": 16,
+    "K": 8,
+    "d_t": 20,
+    "lambda0": 0.014564483234868404,
+    "phase_init": "uniform",
+    "ham_width": 2.5,
+    "activation": "tanh",
+    "lr": 0.010685056175050375,
+    "wd": 1.7865773012312918e-06
+  }
+}
