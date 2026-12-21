@@ -1,0 +1,6 @@
+# Datasets made by data/*_generation.py and outputs of the training scripts (regenerated, not versioned)
+data/infiltration/
+data/site_amplification/
+runs/
+__pycache__/
+*.pyc
