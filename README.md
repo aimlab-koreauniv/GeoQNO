@@ -3,6 +3,25 @@
 The data generators and code for the paper of the same title. Besides the generators, the repository holds the models,
 the training settings of every model and the scripts behind the tables of Sections III to VII and Appendix A.
 
+## Digital twin
+
+![An excavator digs along the toe of a slope. On the left it digs every segment and a slide buries its bucket. On the
+right it stops where GeoQNO predicts a low factor of safety.](assets/geoqno_vortex_demo.gif)
+
+An excavator digs along the toe of a slope after 24 h of rain, simulated in Vortex Studio (CM Labs). The slope is divided
+into 30 segments, each with its own conductivity profile. On the left, the excavator digs every segment. On the right,
+GeoQNO predicts the pressure head of each segment, from which the factor of safety follows, and the excavator stops if
+the predicted factor of safety is at most 1.07. Over the whole shift, digging every segment causes six slides that bury
+the bucket. With GeoQNO no slide occurs, but the excavator also stops at four safe segments (false alarms). In the same
+shift, DeepONet and TF-QuanONet with their own calibrated thresholds avoid all six slides as well, with one and two
+false alarms.
+
+The video replays parts of two logged shifts with graphics, both from segment 8 on. A slide is triggered when the
+excavator digs a segment for which the reference solution of the infiltration problem gives a factor of safety below 1.
+Vortex computes the motion of the machine and the soil, not the pore water. Stopped segments are skipped and await
+reinforcement, so the longer distance covered on the right is not a gain in productivity. The same video in full HD:
+[MP4](assets/geoqno_vortex_demo.mp4).
+
 ## Datasets
 
 The datasets are not stored here. Two generators recreate every draw of the paper from its number; every split of a
@@ -155,8 +174,8 @@ by their number of blocks. The noise study runs in density-matrix simulation wit
   a CPU of every model and of the training changes were checked to give the same weights and validation errors, bit
   for bit, as the code that produced the paper's numbers.
 - `--steps`, `--batch` and `--eval-every` lower the training effort for quick checks of the scripts only.
-- The digital-twin study of Section VIII runs in the commercial simulator Vortex Studio and is not part of this
-  repository.
+- The code of the digital-twin study of Section VIII, which runs in the commercial simulator Vortex Studio, is not part of
+  this repository.
 
 ## Question
 
