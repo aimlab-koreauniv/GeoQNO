@@ -180,9 +180,9 @@ by their number of blocks. The noise study runs in density-matrix simulation wit
   a CPU of every model and of the training changes were checked to give the same weights and validation errors, bit
   for bit, as the code that produced the paper's numbers.
 - `--steps`, `--batch` and `--eval-every` lower the training effort for quick checks of the scripts only.
-- The code of the digital-twin study of Section VIII and Appendix E, which runs in the commercial simulator Vortex
-  Studio, and of the further operators, models and ablation variants of Appendices C and F is not part of this
-  repository.
+- The code of the digital-twin study of Section VIII, which runs in the commercial simulator Vortex Studio, of the
+  comparison with the official QuanONet in Appendix B, and of the further operators and models of Appendix C is not part
+  of this repository.
 
 ## Question
 
