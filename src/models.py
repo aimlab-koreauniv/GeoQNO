@@ -11,6 +11,8 @@ OPTIONAL[model]; 'lr' and 'wd' (training settings) are accepted everywhere and i
 - 'phase_init' is 'uniform' (encoding biases U(-pi, pi)) or 'zero'; 'fixed_frequencies' always starts from zero
   biases and keeps them, with tf_w = lambda0, out of training (its tuned 'phase_init' is ignored).
 - 'c_don' and 'c_iso' take GeoQNO's encoder: pass encoder= the GeoQNO hyperparameters of the same task.
+- 'geoqno' and 'c_iso' accept 'trunk_blocks', the number of trunk blocks in place of the one fitted to the budget
+  (Appendix D).
 - 'tf_quanonet' accepts per-member initialisation variants (Section IV-A): 'observable_centre' ('range' or 'mean'),
   'ansatz_scale' (a factor) and 'trunk_tf_w_loguniform' ([low, high], drawn with the member's 'trunk_tf_w' seed).
 
@@ -64,8 +66,9 @@ REQUIRED = {
 OPTIONAL = {
     'deeponet': ('m_f', 'sigma_f'),
     'tf_quanonet': ('observable_centre', 'ansatz_scale', 'trunk_tf_w_loguniform'),
-    'geoqno': ('enc_width', 'activation'),
+    'geoqno': ('enc_width', 'activation', 'trunk_blocks'),
     'c_don': ('m_f', 'sigma_f'),
+    'c_iso': ('trunk_blocks',),
     'fixed_frequencies': ('phase_init',),
 }
 STREAMS = ('init', 'head', 'fourier', 'aux', 'trunk_tf_w')
@@ -168,6 +171,11 @@ def _encoder_arch(task, model, encoder):
 
 
 def _arch(task, model, hp, encoder):
+    arch = _fitted_arch(task, model, hp, encoder)
+    return B.set_trunk_blocks(arch, hp['trunk_blocks']) if 'trunk_blocks' in hp else arch
+
+
+def _fitted_arch(task, model, hp, encoder):
     if model == 'deeponet':
         return B.deeponet_arch(task, hp)
     if model in QNO_MODELS:

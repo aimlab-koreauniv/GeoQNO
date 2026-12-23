@@ -2,7 +2,8 @@
 
 Usage, from the repository root (after training and scoring the members each table needs, see README.md):
 
-    python -m src.tables [--table diagnosis|results|controls|training_changes|all] [--json out.json]
+    python -m src.tables [--table diagnosis|results|resonance|controls|equal_depth|training_changes|all]
+                         [--json out.json]
 
 - diagnosis (Section IV): ratios on the test sets of infiltration draws 0-14. The first row compares TF-QuanONet
   with DeepONet with a Bonferroni-adjusted interval over the six comparisons declared for that benchmark; the other
@@ -10,8 +11,13 @@ Usage, from the repository root (after training and scoring the members each tab
 - results (Section VI): GeoQNO against TF-QuanONet and DeepONet; mean errors, ratios with 95% intervals, the draws on
   which GeoQNO is more accurate, the first confirmation (interval below one) and the Holm-adjusted p-values of the
   five comparisons of the second confirmation.
+- resonance (Section VI): errors of the resonance frequency and the peak amplification of the site amplification
+  curves (src/site_amplification/resonance.py), GeoQNO against TF-QuanONet and DeepONet, Holm adjustment over the four
+  comparisons.
 - controls (Section VI): GeoQNO against the same-encoder controls c_don and c_iso on the confirmation draws, Holm
   adjustment over the six comparisons.
+- equal_depth (Appendix D): GeoQNO against c_iso with the same number of trunk blocks, on the confirmation draws, Holm
+  adjustment over the six comparisons. c_iso_trunk8 names the runs of c_iso with --trunk-blocks 8.
 - training_changes (Section IV): see src/diagnosis/training_changes.py.
 A row whose members are missing is reported as missing; failed runs (none in the paper) take the error of the mean
 predictor of their draw.
@@ -62,6 +68,18 @@ CONTROLS = (
     ('Tripled conductivity, OOD sets', INF, 'ood_ks', '35-54'),
     ('Site amplification, test sets', SA, 'test', '30-49'),
 )
+EQUAL_DEPTH = (
+    # setting, task, split, draws, trunk blocks, runs of GeoQNO, runs of C-ISO
+    ('Infiltration, test sets', INF, 'test', '35-54', 8, 'geoqno', 'c_iso_trunk8'),
+    ('Infiltration, test sets', INF, 'test', '35-54', 14, 'geoqno_trunk14', 'c_iso'),
+    ('Tripled conductivity, OOD sets', INF, 'ood_ks', '35-54', 8, 'geoqno', 'c_iso_trunk8'),
+    ('Tripled conductivity, OOD sets', INF, 'ood_ks', '35-54', 14, 'geoqno_trunk14', 'c_iso'),
+    ('Site amplification, test sets', SA, 'test', '30-49', 20, 'geoqno', 'c_iso_trunk20'),
+    ('Site amplification, test sets', SA, 'test', '30-49', 24, 'geoqno_trunk24', 'c_iso'),
+)
+RESONANCE_DRAWS, RESONANCE_SPLIT = '30-49', 'test'
+RESONANCE_MODELS = ('tf_quanonet', 'deeponet')
+RESONANCE_QUANTITIES = (('frequency', 'Resonance frequency'), ('amplification', 'Peak amplification'))
 SPLIT_NAMES = {'val': 'validation', 'test': 'test', 'ood_ks': 'OOD set'}
 
 
@@ -130,6 +148,51 @@ def controls(runs_root=None, data_root=None, rows=CONTROLS):
             if f'{row["setting"]} / {c}' in holm:
                 h = holm[f'{row["setting"]} / {c}']
                 row[c].update(p_holm=h['p_holm'], holm_label=h['label'])
+    return out
+
+
+def equal_depth(runs_root=None, data_root=None, rows=EQUAL_DEPTH):
+    out, lrs = [], {}
+    for k, (setting, task, split, draws, blocks, geoqno, c_iso) in enumerate(rows):
+        r = _cmp(task, geoqno, c_iso, split, draws, runs_root, data_root)
+        r.update(setting=setting, split=split, trunk_blocks=blocks)
+        if 'missing' not in r:
+            lrs[k] = r['log_ratio_by_draw']
+        out.append(r)
+    if len(lrs) == len(rows):
+        for k, h in ST.confirm(lrs).items():
+            out[k].update(p_holm=h['p_holm'], holm_label=h['label'])
+    return out
+
+
+def _resonance_errors(model, quantity, draws, split, runs_root):
+    """{'mean', 'p95': (n_draws, 2)} of a model's members, written by src/site_amplification/resonance.py."""
+    runs = EX.runs_dir(SA, model, runs_root)
+    recs = [[EX.read_json(runs / f'{EX.member_name(d, i)}.{split}.resonance.json')[quantity] for i in (0, 1)]
+            for d in draws]
+    return {s: np.array([[r[s] for r in row] for row in recs]) for s in ('mean', 'p95')}
+
+
+def resonance(runs_root=None, draws=RESONANCE_DRAWS, split=RESONANCE_SPLIT):
+    """One row per quantity: mean and 95th percentile of every model (averaged over its members, in percent), and the
+    ratio of GeoQNO to the others in the mean error, with the Holm-adjusted p-values of the four comparisons."""
+    ds, out, lrs = parse_draws(draws), [], {}
+    for quantity, _ in RESONANCE_QUANTITIES:
+        row, err = {'quantity': quantity}, {}
+        for m in ('geoqno', *RESONANCE_MODELS):
+            try:
+                err[m] = _resonance_errors(m, quantity, ds, split, runs_root)
+                row[m] = {f'{s}_percent': 100 * float(v.mean()) for s, v in err[m].items()}
+            except FileNotFoundError as e:
+                row[m] = {'missing': f'{m}/{Path(e.filename).name}'}
+        for m in RESONANCE_MODELS:
+            if 'geoqno' in err and m in err:
+                row[m].update(ST.compare(err['geoqno']['mean'], err[m]['mean']))
+                lrs[(len(out), m)] = row[m]['log_ratio_by_draw']
+        out.append(row)
+    if len(lrs) == len(RESONANCE_QUANTITIES) * len(RESONANCE_MODELS):
+        for (k, m), h in ST.confirm(lrs).items():
+            out[k][m].update(p_holm=h['p_holm'], label=h['label'])
     return out
 
 
@@ -202,6 +265,32 @@ def print_controls(rows):
             print(f'    {c:6s} error {r["mean_error_percent"][1]:.2f}%  ratio {_ratio(r)}  {label}')
 
 
+def print_equal_depth(rows):
+    print('GeoQNO against C-ISO at equal trunk depth (Holm over six)')
+    for r in rows:
+        head = f'  {r["setting"]:31s} {r["trunk_blocks"]:2d} blocks'
+        if 'missing' in r:
+            print(f'{head}  missing ({r["missing"]})')
+            continue
+        g, c = r['mean_error_percent']
+        print(f'{head}  error {g:.2f} / {c:.2f}%  ratio {_ratio(r)}  {r.get("holm_label", "(Holm needs all six)")}')
+
+
+def print_resonance(rows):
+    print('Relative errors of the resonance (site amplification, test sets; ratio of GeoQNO, Holm over four)')
+    for (_, title), row in zip(RESONANCE_QUANTITIES, rows):
+        print(f'  {title}')
+        for m in ('geoqno', *RESONANCE_MODELS):
+            r = row[m]
+            if 'missing' in r:
+                print(f'    {m:12s} missing ({r["missing"]})')
+                continue
+            line = f'    {m:12s} mean {r["mean_percent"]:.2f}%  95th percentile {r["p95_percent"]:.2f}%'
+            if 'ratio' in r:
+                line += f'  ratio {_ratio(r)}  ' + (r['label'] if 'p_holm' in r else '(Holm needs all four)')
+            print(line)
+
+
 def print_training_changes(res):
     print('Training changes of TF-QuanONet (validation, infiltration draw 0; ratio to the control)')
     if 'missing' in res:
@@ -219,7 +308,8 @@ def _plain(v):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--table', default='all', choices=('diagnosis', 'results', 'controls', 'training_changes', 'all'))
+    ap.add_argument('--table', default='all', choices=('diagnosis', 'results', 'resonance', 'controls', 'equal_depth',
+                                                       'training_changes', 'all'))
     ap.add_argument('--runs', type=Path, help='root of the runs (default: runs/)')
     ap.add_argument('--data', type=Path, help='root of the draws (default: data/); needed only for failed runs')
     ap.add_argument('--json', type=Path, help='also write the numbers to this file (refused if it exists)')
@@ -231,9 +321,15 @@ def main(argv=None):
     if a.table in ('results', 'all'):
         out['results'] = results(a.runs, a.data)
         print_results(out['results'])
+    if a.table in ('resonance', 'all'):
+        out['resonance'] = resonance(a.runs)
+        print_resonance(out['resonance'])
     if a.table in ('controls', 'all'):
         out['controls'] = controls(a.runs, a.data)
         print_controls(out['controls'])
+    if a.table in ('equal_depth', 'all'):
+        out['equal_depth'] = equal_depth(a.runs, a.data)
+        print_equal_depth(out['equal_depth'])
     if a.table in ('training_changes', 'all'):
         out['training_changes'] = training_changes(a.runs)
         print_training_changes(out['training_changes'])

@@ -20,6 +20,8 @@ Rules:
   total count, depths as DeepONet.
 - C-ISO: GeoQNO's one-hidden-layer encoder as the branch of the classical-branch circuit-trunk model with n_gen = K;
   the trunk depth d_t in 1..60 closest to the budget.
+- Appendix D sets the trunk depth of GeoQNO and C-ISO instead of fitting it (set_trunk_blocks): the other sizes stay
+  those of the fitted model, and the count may leave the budget.
 - Classical branch, classical trunk: width and depth as DeepONet; when nothing fits, n_gen steps 12 -> 8 -> 4.
 - Classical branch, circuit trunk: d_t down its grid (outer) and n_gen 8 -> 4 (inner), width and depth as DeepONet.
 - Circuit branch, classical trunk: d_b from circuit_branch_db_cell (5 d_b slots tile the input width, d_b <= 48);
@@ -274,6 +276,18 @@ def c_iso_arch(task, encoder):
     return {'input': enc['input'], 'm_in': m_in, 'd_y': QUERY_DIM, 'enc_depth': 2, 'enc_width': width, 'K': K,
             'activation': enc['activation'], 'depth': 2, 'width': width, 'n_gen': K, 'd_t': best[0],
             'encoder_count': int(enc['encoder_count']), 'count': best[1], 'substitutions': []}
+
+
+def set_trunk_blocks(arch, n):
+    """The architecture record of GeoQNO or C-ISO with n trunk blocks instead of the fitted number, every other size
+    unchanged and no budget check (Appendix D: both models at the same trunk depth)."""
+    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+        raise ValueError(f'trunk_blocks {n!r}: use a positive integer')
+    if 'd_b' in arch:                                                                                  # GeoQNO
+        count = geoqno_count(arch['m_in'], arch['enc_depth'], arch['enc_width'], arch['K'], n, arch['d_b'])
+    else:                                                                                              # C-ISO
+        count = classical_branch_circuit_trunk_count(arch['m_in'], arch['depth'], arch['width'], arch['n_gen'], n)
+    return dict(arch, d_t=n, count=count, d_t_fitted=arch['d_t'])
 
 
 # ----------------------------------------------------------------------------------------------------- diagnosis

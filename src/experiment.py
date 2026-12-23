@@ -47,6 +47,7 @@ MODELS = ('deeponet', 'tf_quanonet', 'geoqno', 'c_don', 'c_iso')
 DIAGNOSIS = ('classical_branch_classical_trunk', 'classical_branch_circuit_trunk', 'circuit_branch_classical_trunk',
              'fixed_frequencies', 'random_observable')
 CONTROLS = ('c_don', 'c_iso')
+SET_DEPTH_MODELS = ('geoqno', 'c_iso')                      # models that Appendix D trains at another trunk depth
 RELOAD_TOLERANCE = 1e-6          # relative difference allowed between a reloaded validation error and its record
 N_FIT = PAPER['training_functions']
 QNO_GROUPS = ('ansatz', 'tf_w_trunk', 'tf_w_branch', 'tf_b_trunk', 'tf_b_branch', 'bias')
@@ -368,8 +369,24 @@ def scored_splits(task):
     return tuple(s for s in DR.split_names(task) if s != 'train')
 
 
-def runs_dir(task, model, runs_root=None):
-    return Path(runs_root or RUNS) / task / model
+def run_name(model, trunk_blocks=None):
+    """Folder of a model's runs: its name, followed by the trunk depth when --trunk-blocks sets it."""
+    return model if trunk_blocks is None else f'{model}_trunk{trunk_blocks}'
+
+
+def runs_dir(task, model, runs_root=None, trunk_blocks=None):
+    return Path(runs_root or RUNS) / task / run_name(model, trunk_blocks)
+
+
+def add_depth_option(ap):
+    ap.add_argument('--trunk-blocks', type=int,
+                    help='number of trunk blocks of geoqno or c_iso instead of the selected one (Appendix D); the runs '
+                         'go to <model>_trunk<N>')
+
+
+def check_depth_option(ap, a):
+    if a.trunk_blocks is not None and (a.model not in SET_DEPTH_MODELS or a.trunk_blocks < 1):
+        ap.error(f'--trunk-blocks takes a positive number and applies to {" and ".join(SET_DEPTH_MODELS)} only')
 
 
 def default_device():
@@ -402,13 +419,18 @@ def training_main(task, argv=None):
     ap.add_argument('--inits', default='0,1', help='initializations (default %(default)s)')
     ap.add_argument('--encoder-config', type=Path,
                     help='GeoQNO configuration whose encoder c_don / c_iso use (default: configs/<task>/geoqno.json)')
+    add_depth_option(ap)
     add_run_options(ap)
     a = ap.parse_args(argv)
+    check_depth_option(ap, a)
     set_threads(a.threads)
     draws = DR.parse_draws(a.draws)
     inits = [int(i) for i in a.inits.split(',')]
-    train_members(task, a.model, [(d, i) for d in draws for i in inits], hyperparameters(task, a.model, a.config),
-                  load_bundles(task, draws, a.data), runs_dir(task, a.model, a.runs),
+    hp = hyperparameters(task, a.model, a.config)
+    if a.trunk_blocks is not None:
+        hp['trunk_blocks'] = a.trunk_blocks
+    train_members(task, a.model, [(d, i) for d in draws for i in inits], hp, load_bundles(task, draws, a.data),
+                  runs_dir(task, a.model, a.runs, a.trunk_blocks),
                   encoder=encoder_hyperparameters(task, a.model, a.encoder_config),
                   config=train_config(a.steps, a.batch, a.eval_every), device=a.device)
 
@@ -461,6 +483,14 @@ def tuning_main(task, argv=None):
          config=train_config(a.steps, a.batch, a.eval_every), device=a.device, data_root=a.data)
 
 
+def check_reload(task, model, members, runs, data_root=None):
+    """Recompute the validation error of every member that has no .val.json yet and compare it with its record
+    (score_members), before another split is opened."""
+    todo = [m for m in members if not (Path(runs) / f'{member_name(*m)}.val.json').exists()]
+    if todo:
+        score_members(task, model, todo, 'val', runs, data_root, log=None)
+
+
 def evaluation_main(task, argv=None):
     """python -m src.<task>.evaluation: score trained members on a split of their draws."""
     ap = argparse.ArgumentParser(prog=f'python -m src.{task}.evaluation',
@@ -469,15 +499,15 @@ def evaluation_main(task, argv=None):
     ap.add_argument('--draws', required=True, help='draw numbers and ranges, e.g. 35-54')
     ap.add_argument('--split', required=True, choices=scored_splits(task))
     ap.add_argument('--inits', default='0,1', help='initializations (default %(default)s)')
+    add_depth_option(ap)
     ap.add_argument('--data', type=Path, help='folder of the draws (default: data/<task>)')
     ap.add_argument('--runs', type=Path, help='root of the runs (default: runs/)')
     ap.add_argument('--threads', type=int, help='CPU threads of torch')
     a = ap.parse_args(argv)
+    check_depth_option(ap, a)
     set_threads(a.threads)
     members = [(d, int(i)) for d in DR.parse_draws(a.draws) for i in a.inits.split(',')]
-    runs = runs_dir(task, a.model, a.runs)
+    runs = runs_dir(task, a.model, a.runs, a.trunk_blocks)
     if a.split != 'val':                # check the reload on the validation split before scoring another split
-        todo = [m for m in members if not (runs / f'{member_name(*m)}.val.json').exists()]
-        if todo:
-            score_members(task, a.model, todo, 'val', runs, a.data, log=None)
+        check_reload(task, a.model, members, runs, a.data)
     score_members(task, a.model, members, a.split, runs, a.data)

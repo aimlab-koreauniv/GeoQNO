@@ -1,7 +1,7 @@
 # GeoQNO: Data Re-Uploading Quantum Neural Operator for Geotechnical Surrogate Modeling of Rainfall Infiltration and Seismic Site Response
 
 The data generators and code for the paper of the same title. Besides the generators, the repository holds the models,
-the training settings of every model and the scripts behind the tables of Sections III to VII and Appendix A.
+their training settings and the scripts behind the tables of Sections III to VII and Appendices A and D.
 
 ## Digital twin
 
@@ -75,9 +75,10 @@ the repository root.
 | `src/tuning.py` | The 32-point tuning designs and the selection rule |
 | `src/seeds.py`, `src/statistics.py` | Seeds of every draw, split and run; comparison statistics |
 | `src/infiltration/`, `src/site_amplification/` | `tuning.py`, `training.py`, `evaluation.py` of each task |
+| `src/site_amplification/resonance.py` | Errors of the resonance frequency and the peak amplification (Section VI) |
 | `src/diagnosis/training_changes.py` | The seven training changes of Section IV |
 | `src/cost/` | Measurements of Section VII |
-| `src/tables.py` | The diagnosis, results and controls tables from the runs |
+| `src/tables.py` | The diagnosis, results, resonance, controls and equal-depth tables from the runs |
 
 Model names in the code:
 
@@ -91,8 +92,8 @@ Model names in the code:
 
 ### Protocol
 
-- Every model has 2,401 parameters within 5%. TF-QuanONet and the fixed-frequency and random-observable models are
-  five-qubit circuits of 60 blocks.
+- Every model has 2,401 parameters within 5%, except the retrained models of Appendix D, which have 2,153 to 2,649.
+  TF-QuanONet and the fixed-frequency and random-observable models are five-qubit circuits of 60 blocks.
 - Tuning: 32 settings per model from a scrambled Sobol sequence (seed 0) over the space of the model, with the
   learning rate log-uniform on [1e-4, 3e-2] and the weight decay log-uniform on [1e-6, 1e-2]. Each setting trains one
   member on the tuning draw, and the lowest float64 validation error selects the setting. The selected settings are
@@ -117,6 +118,7 @@ Model names in the code:
    `python -m src.infiltration.training --model geoqno --draws 0-14,35-54`.
 4. Score the trained members on a split: `python -m src.infiltration.evaluation --model geoqno --draws 35-54 --split
    test`. Each member is first reloaded and its validation error recomputed and compared with its run record.
+   `python -m src.site_amplification.resonance --model geoqno --draws 30-49` does the same for the resonance errors.
 5. Print the tables: `python -m src.tables`.
 
 The runs each table needs:
@@ -126,11 +128,15 @@ The runs each table needs:
 | Diagnosis (Section IV) | infiltration, draws 0-14: `deeponet`, `tf_quanonet` and the five diagnosis models | `test` on 0-14 |
 | Training changes (Section IV) | `python -m src.diagnosis.training_changes` (draw 0) | none |
 | Results (Section VI) | `deeponet`, `tf_quanonet`, `geoqno`: infiltration 0-14 and 35-54, site amplification 16-29 and 30-49 | infiltration `ood_ks` on 0-14, `test` and `ood_ks` on 35-54; site amplification `test` on 30-49 |
+| Resonance (Section VI) | as for the results | `python -m src.site_amplification.resonance` for `deeponet`, `tf_quanonet`, `geoqno`: `test` on 30-49 |
 | Controls (Section VI) | `c_don`, `c_iso`: infiltration 35-54, site amplification 30-49 | infiltration `test` and `ood_ks` on 35-54; site amplification `test` on 30-49 |
+| Equal trunk depth (Appendix D) | infiltration 35-54: `c_iso --trunk-blocks 8`, `geoqno --trunk-blocks 14`; site amplification 30-49: `c_iso --trunk-blocks 20`, `geoqno --trunk-blocks 24`; and `geoqno`, `c_iso` as above | the same splits as for the controls, with the same `--trunk-blocks` |
 
-`src/tables.py` recomputes the ratios, intervals, draw counts and mean errors of these tables and the Holm-adjusted
-p-values of the confirmation stages. The Holm-adjusted p-values quoted for the exploratory stages were computed over
-larger families of comparisons fixed in advance and are not recomputed here.
+`--trunk-blocks` sets the number of trunk blocks of `geoqno` or `c_iso` and leaves everything else as selected; its runs
+go to `runs/<task>/<model>_trunk<N>/`. `src/tables.py` recomputes the ratios, intervals, draw counts and mean errors of
+these tables and the Holm-adjusted p-values of the confirmation stages, of the resonance errors and of the comparison at
+equal trunk depth. The Holm-adjusted p-values quoted for the exploratory stages were computed over larger families of
+comparisons fixed in advance and are not recomputed here.
 
 ### Section VII
 
@@ -174,8 +180,9 @@ by their number of blocks. The noise study runs in density-matrix simulation wit
   a CPU of every model and of the training changes were checked to give the same weights and validation errors, bit
   for bit, as the code that produced the paper's numbers.
 - `--steps`, `--batch` and `--eval-every` lower the training effort for quick checks of the scripts only.
-- The code of the digital-twin study of Section VIII, which runs in the commercial simulator Vortex Studio, is not part of
-  this repository.
+- The code of the digital-twin study of Section VIII and Appendix E, which runs in the commercial simulator Vortex
+  Studio, and of the further operators, models and ablation variants of Appendices C and F is not part of this
+  repository.
 
 ## Question
 
